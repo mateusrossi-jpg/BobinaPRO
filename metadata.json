@@ -1,0 +1,6 @@
+{
+  "name": "BobinaPro — Dados de Rebobinamento e Diagramas",
+  "description": "Sistema técnico para consulta de dados de rebobinamento de motores elétricos por foto da placa ou busca manual, com diagramas unifilar, multifilar e simplificado, cadastro local offline e envio para validação.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

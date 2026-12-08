@@ -1,0 +1,258 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Explicit Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'mateusrossipy@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function isOptPositiveNumber(data, key, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] > 0 && data[key] <= maxVal);
+    }
+    function isOptInt(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+    function isOptId(data, key) {
+      return !(key in data) || isValidId(data[key]);
+    }
+
+    function hasValidMotorFields(data) {
+      return data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+        data.frame is string && data.frame.size() >= 1 && data.frame.size() <= 40 &&
+        data.powerCv is number && data.powerCv > 0 && data.powerCv <= 5000 &&
+        isOptPositiveNumber(data, 'powerKw', 5000) &&
+        data.poles is int && data.poles >= 2 && data.poles <= 24 && data.poles % 2 == 0 &&
+        data.rpm is int && data.rpm >= 100 && data.rpm <= 10000 &&
+        data.frequencyHz is int && (data.frequencyHz == 50 || data.frequencyHz == 60) &&
+        data.phaseType is string && (data.phaseType == 'trifasico' || data.phaseType == 'monofasico') &&
+        data.voltage is string && data.voltage.size() >= 1 && data.voltage.size() <= 60 &&
+        isOptString(data, 'currentA', 60) &&
+        data.slots is int && data.slots >= 6 && data.slots <= 144 &&
+        isOptPositiveNumber(data, 'coreLengthMm', 3000) &&
+        isOptPositiveNumber(data, 'boreDiameterMm', 3000) &&
+        isOptString(data, 'windingType', 80) &&
+        data.pitch is string && data.pitch.size() >= 1 && data.pitch.size() <= 60 &&
+        data.turnsPerCoil is string && data.turnsPerCoil.size() >= 1 && data.turnsPerCoil.size() <= 60 &&
+        data.wireAwg is string && data.wireAwg.size() >= 1 && data.wireAwg.size() <= 60 &&
+        isOptString(data, 'wireMm', 60) &&
+        isOptInt(data, 'groupsPerPhase', 1, 48) &&
+        isOptInt(data, 'coilsPerGroup', 1, 24) &&
+        isOptString(data, 'internalConnection', 60) &&
+        data.leadsCount is int && (data.leadsCount == 3 || data.leadsCount == 4 || data.leadsCount == 6 || data.leadsCount == 9 || data.leadsCount == 12) &&
+        isOptString(data, 'insulationClass', 20) &&
+        isOptPositiveNumber(data, 'copperWeightKg', 2000) &&
+        isOptString(data, 'auxPitch', 60) &&
+        isOptString(data, 'auxTurns', 60) &&
+        isOptString(data, 'auxWireAwg', 60) &&
+        isOptString(data, 'capacitorSpec', 80) &&
+        isOptString(data, 'notes', 1000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidValidatedMotor(data) {
+      return data.keys().hasAll([
+          'brand', 'model', 'frame', 'powerCv', 'poles', 'rpm', 'frequencyHz',
+          'phaseType', 'voltage', 'slots', 'pitch', 'turnsPerCoil', 'wireAwg',
+          'leadsCount', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brand', 'model', 'frame', 'powerCv', 'powerKw', 'poles', 'rpm', 'frequencyHz',
+          'phaseType', 'voltage', 'currentA', 'slots', 'coreLengthMm', 'boreDiameterMm',
+          'windingType', 'pitch', 'turnsPerCoil', 'wireAwg', 'wireMm', 'groupsPerPhase',
+          'coilsPerGroup', 'internalConnection', 'leadsCount', 'insulationClass',
+          'copperWeightKg', 'auxPitch', 'auxTurns', 'auxWireAwg', 'capacitorSpec',
+          'notes', 'status', 'approvedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.status == 'validated' &&
+        isOptId(data, 'approvedBy') &&
+        hasValidMotorFields(data);
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'status', 'brand', 'model', 'frame', 'powerCv',
+          'poles', 'rpm', 'frequencyHz', 'phaseType', 'voltage', 'slots', 'pitch',
+          'turnsPerCoil', 'wireAwg', 'leadsCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorId', 'authorName', 'status', 'brand', 'model', 'frame', 'powerCv',
+          'powerKw', 'poles', 'rpm', 'frequencyHz', 'phaseType', 'voltage', 'currentA',
+          'slots', 'coreLengthMm', 'boreDiameterMm', 'windingType', 'pitch',
+          'turnsPerCoil', 'wireAwg', 'wireMm', 'groupsPerPhase', 'coilsPerGroup',
+          'internalConnection', 'leadsCount', 'insulationClass', 'copperWeightKg',
+          'auxPitch', 'auxTurns', 'auxWireAwg', 'capacitorSpec', 'notes',
+          'reviewerNote', 'validatedMotorId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected') &&
+        isOptString(data, 'reviewerNote', 500) &&
+        isOptId(data, 'validatedMotorId') &&
+        hasValidMotorFields(data);
+    }
+
+    function isValidBenchTestChecklist(mapData) {
+      return mapData is map &&
+        mapData.keys().hasOnly([
+          'coreCleanedAndTested', 'slotInsulationVerified', 'leadsAndJumpersVerified',
+          'surgeTestApproved', 'varnishAndBakeCompleted', 'bearingsAndMechanicalOk',
+          'meggerTestVoltageV', 'meggerPhaseToGroundMohm', 'meggerBetweenPhasesMohm', 'meggerTempC',
+          'ohmPhaseU', 'ohmPhaseV', 'ohmPhaseW',
+          'noLoadVoltageV', 'noLoadCurrentU', 'noLoadCurrentV', 'noLoadCurrentW',
+          'noLoadRpm', 'noLoadVibrationTemp',
+          'technicianName', 'workOrderNumber', 'overallStatus', 'observations', 'testedAt'
+        ]) &&
+        (!('coreCleanedAndTested' in mapData) || mapData.coreCleanedAndTested is bool) &&
+        (!('slotInsulationVerified' in mapData) || mapData.slotInsulationVerified is bool) &&
+        (!('leadsAndJumpersVerified' in mapData) || mapData.leadsAndJumpersVerified is bool) &&
+        (!('surgeTestApproved' in mapData) || mapData.surgeTestApproved is bool) &&
+        (!('varnishAndBakeCompleted' in mapData) || mapData.varnishAndBakeCompleted is bool) &&
+        (!('bearingsAndMechanicalOk' in mapData) || mapData.bearingsAndMechanicalOk is bool) &&
+        isOptString(mapData, 'meggerTestVoltageV', 20) &&
+        isOptString(mapData, 'meggerPhaseToGroundMohm', 30) &&
+        isOptString(mapData, 'meggerBetweenPhasesMohm', 30) &&
+        isOptString(mapData, 'meggerTempC', 20) &&
+        isOptString(mapData, 'ohmPhaseU', 30) &&
+        isOptString(mapData, 'ohmPhaseV', 30) &&
+        isOptString(mapData, 'ohmPhaseW', 30) &&
+        isOptString(mapData, 'noLoadVoltageV', 30) &&
+        isOptString(mapData, 'noLoadCurrentU', 30) &&
+        isOptString(mapData, 'noLoadCurrentV', 30) &&
+        isOptString(mapData, 'noLoadCurrentW', 30) &&
+        isOptString(mapData, 'noLoadRpm', 30) &&
+        (!('noLoadVibrationTemp' in mapData) || (mapData.noLoadVibrationTemp is string && (
+          mapData.noLoadVibrationTemp == 'normal' ||
+          mapData.noLoadVibrationTemp == 'atencao' ||
+          mapData.noLoadVibrationTemp == 'reprovado'
+        ))) &&
+        isOptString(mapData, 'technicianName', 100) &&
+        isOptString(mapData, 'workOrderNumber', 60) &&
+        (!('overallStatus' in mapData) || (mapData.overallStatus is string && (
+          mapData.overallStatus == 'pendente' ||
+          mapData.overallStatus == 'aprovado' ||
+          mapData.overallStatus == 'ressalvas' ||
+          mapData.overallStatus == 'reprovado'
+        ))) &&
+        isOptString(mapData, 'observations', 1000) &&
+        isOptString(mapData, 'testedAt', 64);
+    }
+
+    function isValidUserLocalMotor(data) {
+      return data.keys().hasAll([
+          'ownerId', 'brand', 'model', 'frame', 'powerCv', 'poles', 'rpm', 'frequencyHz',
+          'phaseType', 'voltage', 'slots', 'pitch', 'turnsPerCoil', 'wireAwg',
+          'leadsCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'brand', 'model', 'frame', 'powerCv', 'powerKw', 'poles', 'rpm',
+          'frequencyHz', 'phaseType', 'voltage', 'currentA', 'slots', 'coreLengthMm',
+          'boreDiameterMm', 'windingType', 'pitch', 'turnsPerCoil', 'wireAwg', 'wireMm',
+          'groupsPerPhase', 'coilsPerGroup', 'internalConnection', 'leadsCount',
+          'insulationClass', 'copperWeightKg', 'auxPitch', 'auxTurns', 'auxWireAwg',
+          'capacitorSpec', 'notes', 'personalNotes', 'benchTestChecklist', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        isOptString(data, 'personalNotes', 2000) &&
+        (!('benchTestChecklist' in data) || isValidBenchTestChecklist(data.benchTestChecklist)) &&
+        hasValidMotorFields(data);
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /validated_motors/{motorId} {
+      allow get: if isValidId(motorId) && (resource == null || resource.data.status == 'validated');
+      allow list: if resource.data.status == 'validated';
+      allow create: if isAdmin() && isValidId(motorId) && isValidValidatedMotor(incoming()) &&
+        (!('approvedBy' in incoming()) || incoming().approvedBy == request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(motorId) && isValidValidatedMotor(incoming()) &&
+        (!('approvedBy' in incoming()) || incoming().approvedBy == request.auth.uid) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(motorId);
+    }
+
+    match /motor_submissions/{submissionId} {
+      allow get: if isSignedIn() && isValidId(submissionId) && (isAdmin() || (resource != null && existing().authorId == request.auth.uid));
+      allow list: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified() && isValidId(submissionId) && isValidSubmission(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        !('reviewerNote' in incoming()) &&
+        !('validatedMotorId' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(submissionId) && isValidSubmission(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().authorName == existing().authorName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (incoming().status == 'approved' || incoming().status == 'rejected') &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'reviewerNote', 'validatedMotorId', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+
+    match /users/{userId}/local_motors/{motorId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(motorId) &&
+        request.auth.uid == userId &&
+        (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isSignedIn() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        resource.data.ownerId == request.auth.uid;
+      allow create: if isEmailVerified() && isValidId(userId) && isValidId(motorId) &&
+        request.auth.uid == userId &&
+        isValidUserLocalMotor(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isValidId(userId) && isValidId(motorId) &&
+        request.auth.uid == userId &&
+        isValidUserLocalMotor(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        !incoming().diff(existing()).affectedKeys().hasAny(['ownerId', 'createdAt']);
+      allow delete: if isEmailVerified() && isValidId(userId) && isValidId(motorId) &&
+        request.auth.uid == userId &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+import {createRoot} from 'react-dom/client';
+import {registerSW} from 'virtual:pwa-register';
+import App from './App.tsx';
+import {ThemeProvider} from './lib/theme.tsx';
+import './index.css';
+
+registerSW({immediate: true});
+
+createRoot(document.getElementById('root')!).render(
+  <ThemeProvider>
+    <App />
+  </ThemeProvider>
+);

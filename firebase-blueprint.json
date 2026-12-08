@@ -1,0 +1,521 @@
+{
+  "entities": {
+    "MotorSpec": {
+      "title": "MotorSpec",
+      "description": "Complete technical specification and rewinding parameters for an electric motor.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Motor manufacturer (e.g., WEG, Eberle, Siemens)."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Motor series or model line (e.g., W22 Plus)."
+        },
+        "frame": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "IEC/ABNT motor frame size (e.g., 90S, 112M)."
+        },
+        "powerCv": {
+          "type": "number",
+          "description": "Rated output power in CV/HP."
+        },
+        "powerKw": {
+          "type": "number",
+          "description": "Rated output power in kW."
+        },
+        "poles": {
+          "type": "integer",
+          "description": "Number of magnetic poles (2, 4, 6, 8, etc.)."
+        },
+        "rpm": {
+          "type": "integer",
+          "description": "Nominal rated speed in RPM."
+        },
+        "frequencyHz": {
+          "type": "integer",
+          "description": "Nominal frequency in Hz (50 or 60)."
+        },
+        "phaseType": {
+          "type": "string",
+          "enum": ["trifasico", "monofasico"],
+          "description": "Phase configuration."
+        },
+        "voltage": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Rated voltages (e.g., 220/380V)."
+        },
+        "currentA": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Rated current in Amperes."
+        },
+        "slots": {
+          "type": "integer",
+          "description": "Number of stator slots."
+        },
+        "coreLengthMm": {
+          "type": "number",
+          "description": "Stator core stack length in mm."
+        },
+        "boreDiameterMm": {
+          "type": "number",
+          "description": "Stator inner bore diameter in mm."
+        },
+        "windingType": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Winding topology (Imbricado, Concentrico, Camada Unica/Dupla)."
+        },
+        "pitch": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Coil pitch (e.g., 1-10-12)."
+        },
+        "turnsPerCoil": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Turns per coil (e.g., 42 ou 22+22)."
+        },
+        "wireAwg": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Copper magnet wire gauge in AWG (e.g., 2x AWG 21)."
+        },
+        "wireMm": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Copper wire diameter in mm."
+        },
+        "groupsPerPhase": {
+          "type": "integer",
+          "description": "Number of coil groups per phase."
+        },
+        "coilsPerGroup": {
+          "type": "integer",
+          "description": "Number of coils per group."
+        },
+        "internalConnection": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Internal group connection (Serie, 2 Paralelos, 4 Paralelos)."
+        },
+        "leadsCount": {
+          "type": "integer",
+          "description": "Number of output terminal leads (3, 4, 6, 9, 12)."
+        },
+        "insulationClass": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Thermal insulation class (B, F, H)."
+        },
+        "copperWeightKg": {
+          "type": "number",
+          "description": "Estimated total copper weight in kg."
+        },
+        "auxPitch": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Auxiliary winding pitch for single-phase motors."
+        },
+        "auxTurns": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Auxiliary winding turns for single-phase motors."
+        },
+        "auxWireAwg": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Auxiliary winding wire AWG for single-phase motors."
+        },
+        "capacitorSpec": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Start/run capacitor specification for single-phase motors."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Workshop rewinding notes, slot liner, and varnish guidelines."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["validated"],
+          "description": "Validation status in the catalog."
+        },
+        "approvedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Admin UID who validated this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brand",
+        "model",
+        "frame",
+        "powerCv",
+        "poles",
+        "rpm",
+        "frequencyHz",
+        "phaseType",
+        "voltage",
+        "slots",
+        "pitch",
+        "turnsPerCoil",
+        "wireAwg",
+        "leadsCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MotorSubmission": {
+      "title": "MotorSubmission",
+      "description": "Technician-submitted motor specification awaiting engineering validation.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "frame": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "powerCv": {
+          "type": "number"
+        },
+        "powerKw": {
+          "type": "number"
+        },
+        "poles": {
+          "type": "integer"
+        },
+        "rpm": {
+          "type": "integer"
+        },
+        "frequencyHz": {
+          "type": "integer"
+        },
+        "phaseType": {
+          "type": "string",
+          "enum": ["trifasico", "monofasico"]
+        },
+        "voltage": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "currentA": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "slots": {
+          "type": "integer"
+        },
+        "coreLengthMm": {
+          "type": "number"
+        },
+        "boreDiameterMm": {
+          "type": "number"
+        },
+        "windingType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pitch": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "turnsPerCoil": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "wireAwg": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "wireMm": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "groupsPerPhase": {
+          "type": "integer"
+        },
+        "coilsPerGroup": {
+          "type": "integer"
+        },
+        "internalConnection": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "leadsCount": {
+          "type": "integer"
+        },
+        "insulationClass": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "copperWeightKg": {
+          "type": "number"
+        },
+        "auxPitch": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "auxTurns": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "auxWireAwg": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "capacitorSpec": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "reviewerNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "validatedMotorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "status",
+        "brand",
+        "model",
+        "frame",
+        "powerCv",
+        "poles",
+        "rpm",
+        "frequencyHz",
+        "phaseType",
+        "voltage",
+        "slots",
+        "pitch",
+        "turnsPerCoil",
+        "wireAwg",
+        "leadsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserLocalMotor": {
+      "title": "UserLocalMotor",
+      "description": "Private cloud-synced workshop motor record owned by a specific technician.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "frame": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "powerCv": {
+          "type": "number"
+        },
+        "powerKw": {
+          "type": "number"
+        },
+        "poles": {
+          "type": "integer"
+        },
+        "rpm": {
+          "type": "integer"
+        },
+        "frequencyHz": {
+          "type": "integer"
+        },
+        "phaseType": {
+          "type": "string",
+          "enum": ["trifasico", "monofasico"]
+        },
+        "voltage": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "currentA": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "slots": {
+          "type": "integer"
+        },
+        "coreLengthMm": {
+          "type": "number"
+        },
+        "boreDiameterMm": {
+          "type": "number"
+        },
+        "windingType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pitch": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "turnsPerCoil": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "wireAwg": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "wireMm": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "groupsPerPhase": {
+          "type": "integer"
+        },
+        "coilsPerGroup": {
+          "type": "integer"
+        },
+        "internalConnection": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "leadsCount": {
+          "type": "integer"
+        },
+        "insulationClass": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "copperWeightKg": {
+          "type": "number"
+        },
+        "auxPitch": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "auxTurns": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "auxWireAwg": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "capacitorSpec": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "personalNotes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Private technician notes about real motor condition or specific assembly tips for locally saved motors."
+        },
+        "benchTestChecklist": {
+          "type": "object",
+          "description": "Post-rewinding bench test results (Megger insulation, phase ohmic resistance, and no-load running test)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "brand",
+        "model",
+        "frame",
+        "powerCv",
+        "poles",
+        "rpm",
+        "frequencyHz",
+        "phaseType",
+        "voltage",
+        "slots",
+        "pitch",
+        "turnsPerCoil",
+        "wireAwg",
+        "leadsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/validated_motors/{motorId}": {
+      "schema": { "$ref": "#/entities/MotorSpec" },
+      "description": "Globally validated motor rewinding catalog readable by all users and writable only by admins."
+    },
+    "/motor_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/MotorSubmission" },
+      "description": "Evaluation queue for new motor specs submitted by technicians for review."
+    },
+    "/users/{userId}/local_motors/{motorId}": {
+      "schema": { "$ref": "#/entities/UserLocalMotor" },
+      "description": "Technician private saved motors synced to their account."
+    }
+  }
+}

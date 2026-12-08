@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Full-bleed background for Android maskable cropping -->
+  <rect width="512" height="512" fill="#09090b" />
+  <!-- Icon kept safely within central 72% safe zone -->
+  <g transform="translate(256, 256) scale(0.68) translate(-256, -256)">
+    <circle cx="256" cy="256" r="154" stroke="#f59e0b" stroke-width="28" />
+    <circle cx="256" cy="256" r="88" stroke="#f4f4f5" stroke-width="18" />
+    <line x1="256" y1="84" x2="256" y2="140" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <line x1="256" y1="372" x2="256" y2="428" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <line x1="107" y1="170" x2="155" y2="198" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <line x1="357" y1="314" x2="405" y2="342" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <line x1="405" y1="170" x2="357" y2="198" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <line x1="155" y1="314" x2="107" y2="342" stroke="#fbbf24" stroke-width="24" stroke-linecap="round" />
+    <circle cx="256" cy="256" r="24" fill="#f59e0b" />
+  </g>
+</svg>
